@@ -36,7 +36,7 @@ Tested, for example: disk-first Luau with lune checks, pushing scripts into Stud
 Used but unverified, for example: three-client playtests with age-group AI testers, the single final-reviewer gate, Codex as a second reviewer.
 Idea, for example: real-phone test automation, Rokit toolchain.
 
-## Download and use
+## Download and install
 
 Start with [the main workflow](skills/roblox-workflow/SKILL.md). Use it yourself or pass it to your chosen assistant as context. If the assistant cannot delegate tasks, follow the roles in sequence.
 
@@ -46,6 +46,10 @@ The optional installer copies skills, vendor references, prompts, and examples t
 - macOS/Linux: `python3 install.py "$HOME/roblox-workflow"`
 
 Read [Dependencies](DEPENDENCIES.md) for optional tools. Before switching sessions, save progress and the exact next action in `docs/handoff.md`, then reopen it in the next session.
+
+## Use it
+
+Example: plan a daily reward chest for a Roblox tycoon. Add it behind a toggle in a Studio-only test place, run the acceptance checks, and document results before proposing any move into the live game. See [the main workflow](skills/roblox-workflow/SKILL.md) for the test and review steps.
 
 ## What is inside
 
@@ -77,7 +81,7 @@ THIRD_PARTY.md              what is bundled, what is linked, and why
 ## Companion vaults
 
 - **[roblox-dev-vault](https://github.com/zawarudoovaheaven/roblox-dev-vault)**: 211-note Obsidian vault of Roblox engine and Luau knowledge, with a link checker.
-- **[gamedev-vault](https://github.com/zawarudoovaheaven/claude-gamedev-vault)**: technique notes and recipes, plus a template for using Obsidian as a coding assistant's long-term memory.
+- **[gamedev-vault](https://github.com/zawarudoovaheaven/gamedev-vault)**: technique notes and recipes, plus a template for using Obsidian as a coding assistant's long-term memory.
 
 ## Credits and licence
 
