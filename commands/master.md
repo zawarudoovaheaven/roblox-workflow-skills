@@ -8,7 +8,7 @@ Task: $ARGUMENTS
 Work on this in "master mode". The goal is the best possible version of what I asked for, not the first thing that works.
 
 **Ground rules (these always win):**
-- Follow every rule in my CLAUDE.md files and project instructions. Master mode never overrides them.
+- Follow every rule in my the project instructions files and project instructions. Master mode never overrides them.
 - Keep token use low without lowering quality: read only what you need, avoid re-reading files, prefer targeted searches, use the cheapest model or tool that is good enough for side jobs, and flag any cheaper way to do the request.
 - Anything big or irreversible (publishing, deleting, wiping data, uploading, major rework) needs my OK first. Stop and ask instead of doing it.
 - Never say a check passed unless you actually ran it.

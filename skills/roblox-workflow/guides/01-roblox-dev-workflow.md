@@ -1,6 +1,6 @@
 # 01. Roblox dev workflow: disk first, labs first, small patches
 
-How to work on a Roblox game with Claude Code so that nothing is lost, nothing is guessed, and the owner stays in control. Written from many months of real sessions on tycoon, simulator, shooter and cutscene prototypes.
+How to work on a Roblox game with a coding assistant so that nothing is lost, nothing is guessed, and the owner stays in control. Written from many months of real sessions on tycoon, simulator, shooter and cutscene prototypes.
 
 ## Status legend
 
@@ -123,8 +123,8 @@ Why `UpdateSourceAsync`: it edits the open script document properly, so you do n
 Evidence: worked on 2026-11-16 for a 40,000-character script; broke on 2026-11-18 after a Studio update (see gotcha). Prefer 4a when your MCP has an import tool.
 
 1. Wrap the file: `python scripts/make_rbxmx.py in.luau out.rbxmx MyScript ModuleScript`.
-2. Copy it into a temp folder under the **running** Studio's `content` folder, for example `...\Versions\version-xxxx\content\claude_tmp\`.
-3. In Edit mode: `local obj = game:GetObjects("rbxasset://claude_tmp/out.rbxmx")[1]`, then parent it or copy `obj.Source`.
+2. Copy it into a temp folder under the **running** Studio's `content` folder, for example `...\Versions\version-xxxx\content\workflow_tmp\`.
+3. In Edit mode: `local obj = game:GetObjects("rbxasset://workflow_tmp/out.rbxmx")[1]`, then parent it or copy `obj.Source`.
 4. Delete the temp folder.
 
 Gotchas:

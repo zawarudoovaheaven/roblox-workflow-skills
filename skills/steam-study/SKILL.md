@@ -7,14 +7,14 @@ description: Pull and study public Steam data for a game - store page, tags, own
 
 Status: **Used** (not formally tested). When last tried, the Steam reviews endpoint was failing; store data and SteamSpy worked.
 
-Optional companion skills (the data pull works without them, only sections 3 and 4 use them): `youtube-transcript` and `defuddle` (third-party skills, install them from their own repositories as listed in THIRD_PARTY.md), an Obsidian vault skill such as `obsidian:claude-vault` (or just write plain notes in any folder), and the context-mode plugin's `ctx_execute` (or use a short Python script instead).
+Optional companion skills (the data pull works without them, only sections 3 and 4 use them): `youtube-transcript` and `defuddle` (third-party skills, install them from their own repositories as listed in THIRD_PARTY.md), an Obsidian vault (or just write plain notes in any folder), and the context-mode plugin's `ctx_execute` (or use a short Python script instead).
 
 Gather public data about a Steam game and turn it into design lessons. Study only: never recreate a specific existing game (its name, characters, art, music, levels or look). Borrow principles, not content.
 
 ## 1. Pull the data
 
 ```
-python ~/.claude/skills/steam-study/scripts/steam_fetch.py "<game name or appid>" --out "<folder>" --reviews 500
+python skills/steam-study/scripts/steam_fetch.py "<game name or appid>" --out "<folder>" --reviews 500
 ```
 
 - Reads only public endpoints (store.steampowered.com, steamspy.com). No key, no cookies. Sleeps 1 s between review pages.
@@ -40,7 +40,7 @@ Quote players sparingly and briefly in notes; paraphrase the rest.
 
 ## 4. Write the study into the vault
 
-Follow your vault skill's rules (for example the optional `obsidian:claude-vault`), or plain Markdown notes if you have none. One hub note for the game plus one short note per mechanic or lesson, linked from the hub. Keep three things apart in every note:
+Follow your vault conventions, or use plain Markdown notes. One hub note for the game plus one short note per mechanic or lesson, linked from the hub. Keep three things apart in every note:
 - **Facts** (with source: store page, review, video timestamp, patch note)
 - **Inferences** (why it works, marked as a guess)
 - **For our games** (what principle could transfer to a Roblox game, and what to avoid)

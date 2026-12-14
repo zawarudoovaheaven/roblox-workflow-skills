@@ -1,6 +1,6 @@
 # 05 - Visual design and VFX
 
-How to get a look right with Claude Code on a Roblox game: references, layered effects, animation order, lighting, and review shots. Everything here came from real sessions on a city tycoon and an anime horde game, plus a library of effect breakdowns studied along the way.
+How to get a look right with a coding assistant on a Roblox game: references, layered effects, animation order, lighting, and review shots. Everything here came from real sessions on a city tycoon and an anime horde game, plus a library of effect breakdowns studied along the way.
 
 ## Status legend
 
@@ -164,7 +164,7 @@ General lighting notes **Used but unverified**: warm low sun with long soft shad
 - Save shots as `round01_hero.png`, `round02_hero.png`... so you can compare side by side.
 - Do the **squint test**: blur or greyscale the shot. If the hero landmark does not stand out, the composition is wrong.
 - A landmark at least 1.5x taller than its neighbours answers "this does not look like a city".
-- Use **one Opus reviewer** as the final gate and cheaper workers for the earlier rounds. Brief every reviewer with the owner's references and wishes, and ask for a score plus a numbered fix list. Stop at the agreed target (for example 9/10) or after a fixed number of rounds. A reviewer score is not the owner's verdict: show the owner.
+- Use **one final reviewer** as the final gate and cheaper workers for the earlier rounds. Brief every reviewer with the owner's references and wishes, and ask for a score plus a numbered fix list. Stop at the agreed target (for example 9/10) or after a fixed number of rounds. A reviewer score is not the owner's verdict: show the owner.
 
 ## Checklists
 

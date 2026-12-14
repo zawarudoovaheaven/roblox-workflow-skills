@@ -1,6 +1,6 @@
 # 07 - UI improvements
 
-How to build and improve Roblox UI with Claude Code without breaking it on phones or annoying the owner. The most important lesson is at the end of section 6: small patches, not wholesale redesigns.
+How to build and improve Roblox UI with a coding assistant without breaking it on phones or annoying the owner. The most important lesson is at the end of section 6: small patches, not wholesale redesigns.
 
 ## Status legend
 

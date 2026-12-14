@@ -1,8 +1,7 @@
 ---
 name: builder
-description: Haiku worker that makes one small, scoped change for the orchestrator and runs the check the brief names. Use for a single task with a named deliverable and a file boundary.
+description: lightweight model worker that makes one small, scoped change for the orchestrator and runs the check the brief names. Use for a single task with a named deliverable and a file boundary.
 tools: Read, Write, Edit, Glob, Grep, Bash, PowerShell
-model: haiku
 maxTurns: 40
 ---
 Note: the `PowerShell` tool in `tools:` exists on Windows only. On macOS/Linux, use `Bash` and remove `PowerShell` from the list.

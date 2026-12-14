@@ -1,6 +1,6 @@
 # 06 - Model creation
 
-Scripted Blender for Roblox: how buildings, props and kits were built and exported with Claude Code, and when not to model at all.
+Scripted Blender for Roblox: how buildings, props and kits were built and exported with a coding assistant, and when not to model at all.
 
 ## Status legend
 

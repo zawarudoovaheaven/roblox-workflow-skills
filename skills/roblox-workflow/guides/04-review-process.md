@@ -12,7 +12,7 @@ How to review work with agents so that quality actually rises, the human's taste
 
 ## 1. The loop **Tested**
 
-Evidence: an effects prototype went 4, 5, 6, 6.5, 7, 7.5, 8, 8, 8, 8.5, 8.5, 9 (8.8), 9 (8.9) over about 13 rounds. A voxel-style art and motion critic loop took models 6, 7.5, 8, 9 and motion 6, 7.5, 8.5, 9. An egg-opening effect went from 3 to 9.5 over about 11 rounds with a second model as reviewer. A UI-heavy pass with a single Opus reviewer was asked for 9/10 "supported by playtesting and concrete checks".
+Evidence: an effects prototype went 4, 5, 6, 6.5, 7, 7.5, 8, 8, 8, 8.5, 8.5, 9 (8.8), 9 (8.9) over about 13 rounds. A voxel-style art and motion critic loop took models 6, 7.5, 8, 9 and motion 6, 7.5, 8.5, 9. An egg-opening effect went from 3 to 9.5 over about 11 rounds with a second model as reviewer. A UI-heavy pass with a single final-review model reviewer was asked for 9/10 "supported by playtesting and concrete checks".
 
 ```
 build or fix  ->  check (compile, Play, captures)  ->  review (scored)  ->  fix ranked list
@@ -33,17 +33,17 @@ Steps:
 
 | Reviewer | Model | Use |
 |---|---|---|
-| Picture / clip reviewers | Haiku | Look at captures. Cheap. Tend to stay near the same score and to misread game parts. |
-| Code reviewers (one per area) | Haiku | Read files. Found real bugs, not design faults. |
-| **One final reviewer** | **Opus** | Reads everything. Its score is the one to steer by. The final gate. |
+| Picture / clip reviewers | lightweight model | Look at captures. Cheap. Tend to stay near the same score and to misread game parts. |
+| Code reviewers (one per area) | lightweight model | Read files. Found real bugs, not design faults. |
+| **One final reviewer** | **final-review model** | Reads everything. Its score is the one to steer by. The final gate. |
 | Optional outside model | Any | Second opinion on video or models, if you have the budget (guide 02). |
 
-**Status: Used but unverified** for the combination "a few Haiku plus one Opus". Evidence: owner-requested rounds. What worked: the picture reviewer and the Opus reviewer found the design faults; the code reviewers found real bugs. Reviewers pulled in opposite directions at times (soft halo vs thin rings).
+**Status: Used but unverified** for the combination "a few lightweight model plus one final-review model". Evidence: owner-requested rounds. What worked: the picture reviewer and the final-review model reviewer found the design faults; the code reviewers found real bugs. Reviewers pulled in opposite directions at times (soft halo vs thin rings).
 
-**Exactly one Opus reviewer**, as the final gate:
+**Exactly one final reviewer**, as the final gate:
 - It avoids two expensive reviewers disagreeing and stalling the loop.
-- Resume the **same** Opus reviewer each round (`SendMessage` to its id) so it remembers its earlier lists. **Tested**: critics kept their lists across rounds.
-- If the Opus reviewer says the rest needs a decision only the human can make, stop and report that decision.
+- Resume the **same** final-review model reviewer each round if your tool supports resuming a worker so it remembers its earlier lists. **Tested**: critics kept their lists across rounds.
+- If the final-review model reviewer says the rest needs a decision only the human can make, stop and report that decision.
 
 Keep reviewers **read-only**. They look and score. Builders fix. A reviewer who edits the work loses its independence.
 
@@ -91,7 +91,7 @@ Evidence: a reviewer refused to score motion from stills (stills hid empty stret
 - Report the full history of the loop, including the drops.
 - Put the evidence next to the score (clip names, check outputs).
 - If you did not run a check, say "not run", and do not let the score imply it.
-- A Haiku score and an Opus score are different instruments. Report the Opus score as the gate and the Haiku scores as hints.
+- A lightweight model score and an final-review model score are different instruments. Report the final-review model score as the gate and the lightweight model scores as hints.
 - Score the **result**, not the effort: do not write "9/10 after 13 rounds" in a way that hides that round 1 was 4.
 - Typical gains: about half a point to one point per round. Plateaus are normal at 7 to 7.5; they usually mean a design decision, not another polish pass.
 - Late rounds needed the checks the reviewer asked for (a lite settings set, an opposite-side test), not only new looks.
@@ -100,7 +100,7 @@ Evidence: a reviewer refused to score motion from stills (stills hid empty stret
 Score history line format:
 
 ```
-R1 4 | R2 5 | R3 6 | R4 6.5 | R5 7 | ... | R13 9 (8.9)   reviewer: Opus, resumed each round   evidence: clips r1..r13
+R1 4 | R2 5 | R3 6 | R4 6.5 | R5 7 | ... | R13 9 (8.9)   reviewer: final-review model, resumed each round   evidence: clips r1..r13
 ```
 
 ## 5. Read reviews broadly: intent over the literal list **Tested** (as a lesson)
@@ -118,27 +118,27 @@ Then brief the next agents on the intent, not only on the numbers. This applies 
 - player or user feedback (including AI testers, guide 03),
 - the human's own comments.
 
-Also: two reviewers sometimes want opposite things on one item. Decide by the human's wishes and by the Opus gate. Push back with evidence on false positives (for example, "reads as a roof that changes shape" turned out to be a deliberate shape).
+Also: two reviewers sometimes want opposite things on one item. Decide by the human's wishes and by the final-review model gate. Push back with evidence on false positives (for example, "reads as a roof that changes shape" turned out to be a deliberate shape).
 
 ## 6. Loops for several items **Used but unverified**
 
 Owner's request: use a subagent for each thing individually, then rate the work and keep fixing, aiming for 9/10 with a stop rule. Pattern:
 1. One builder agent per item. One Studio writer at a time.
-2. A review loop per item, with the same Opus reviewer or a fresh one per item.
-3. Cheap models where you can (Haiku, or low-effort Opus) to save tokens.
+2. A review loop per item, with the same final-review model reviewer or a fresh one per item.
+3. Cheap models where you can (lightweight model, or low-effort final-review model) to save tokens.
 4. Do not ask the human between rounds. Keep going round after round. Stop at the target, or when a human decision is required.
 
 ## 7. Stop rules **Tested**
 
 Stop when any of these is true:
-1. **Target met**: the Opus gate scores the target (9/10 here), supported by checks.
+1. **Target met**: the final-review model gate scores the target (9/10 here), supported by checks.
 2. **Human decision needed**: the reviewer says the next gain needs a choice only the human can make. Report that choice and stop.
 3. **Two failed rounds on the same defect**: write the diagnosis in `docs/issues.md` and ask. (Orchestrator rule.)
 4. **Budget**: the outside model's quota or your own token budget is low. Say so and offer the options.
 5. **Revert signal**: the human says to undo. Restore from the backup and keep only bug fixes (guide 01, section 6).
 6. **Scope creep**: the loop has turned into a redesign nobody asked for.
 
-Do not stop because the reviewer was nice once, and do not keep going because a Haiku reviewer is still at 6.
+Do not stop because the reviewer was nice once, and do not keep going because a lightweight model reviewer is still at 6.
 
 ## 8. After the gate
 
@@ -154,7 +154,7 @@ Do not stop because the reviewer was nice once, and do not keep going because a 
 <what was built or fixed, one paragraph>
 
 ## Scores
-Gate reviewer: Opus, resumed each round. History: R1 .. Rn. Final: <x>/10 (<sub-scores>).
+Gate reviewer: final-review model, resumed each round. History: R1 .. Rn. Final: <x>/10 (<sub-scores>).
 Cheaper reviewers (hints only): <list>
 
 ## Evidence
@@ -182,7 +182,7 @@ Unsaved in Studio / saved by you at <time>. Backups: <names>.
 | Reviewer sees only stills for a motion effect | Give it clips at the real frame rate, from two views |
 | Reviewer marks down the game's own things | List them in the brief |
 | Ten rounds of polishing a flawed design | Read the review for intent; consider a redesign |
-| Two Opus reviewers with different taste | One Opus gate |
+| Two final-review model reviewers with different taste | One final-review model gate |
 | Reviewer edits files | Read-only tools |
 | Score reported without the history | Report all rounds |
 | "Passed" with no output | Evidence or "not run" |

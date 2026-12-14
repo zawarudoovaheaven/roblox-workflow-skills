@@ -1,4 +1,4 @@
-# 02. Agent orchestration: a swarm with one Opus gate
+# 02. Agent orchestration: a swarm with one final review
 
 How to run a goal with an orchestrator and a small swarm of cheap workers, and finish with exactly one expensive reviewer. Real files are in `examples/orchestration/`.
 
@@ -19,29 +19,29 @@ How to run a goal with an orchestrator and a small swarm of cheap workers, and f
    +-----------+-----------+-------+-------+-------------+
  researchers  builders   reviewers      verifiers     (optional) second
  (parallel)  (one file   (read-only,    (run real     reviewer / generator
-              boundary)   cheap)         checks)       outside Claude
+              boundary)   cheap)         checks)       outside the assistant
                                    |
-                       exactly ONE Opus reviewer
+                       exactly ONE final-review model reviewer
                          = the final quality gate
 ```
 
 1. The orchestrator owns the goal, the plan and the truth. Workers own one task each.
-2. Workers are cheap models (Haiku, sometimes Sonnet). They do narrow jobs with a file boundary.
+2. Workers are cheap models (lightweight model, sometimes midrange model). They do narrow jobs with a file boundary.
 3. Independent tasks run in parallel. Tasks that share a file run one after another.
-4. After the work is done and the cheap checks pass, **one** Opus reviewer scores the result. The loop repeats until that reviewer's score reaches the target. See guide 04.
+4. After the work is done and the cheap checks pass, **one** final-review model reviewer scores the result. The loop repeats until that reviewer's score reaches the target. See guide 04.
 5. One writer to the game at a time. Many agents can read; only one should write to the open Studio place.
 
-## What was actually run
+## What was actually run before the portable revision
 
 | Technique | Status | Evidence |
 |---|---|---|
-| Orchestrator skill + Haiku builder / reviewer / verifier agents | **Tested** | Setup goal ran its own validation: hook tests 19 of 19, a two-session run, a verifier pass. Agent files load only in a later session or after compaction. |
+| Orchestrator skill + lightweight model builder / reviewer / verifier agents | **Tested** | Setup goal ran its own validation: hook tests 19 of 19, a two-session run, a verifier pass. Agent files load only in a later session or after compaction. |
 | Goal-owner scoping (hooks only speak to the session named on `Session:`) | **Tested** | A bug was found when two unrelated sessions received the goal's messages; the fix passed tests and a native two-session run. |
 | Context checkpoint hooks (meter, pre-compact, post-compact) | **Tested** | Measured compaction points on a 200K window: default 167K, override 40 gave 73K, override 60 gave 110K; warning arrived about 0.1 s before compaction. |
-| Parallel researchers (Sonnet/Haiku) writing raw notes, Opus synthesises, Opus critic fact-checks | **Tested** | One study run: three parallel agents, about 270K agent tokens, about 2 minutes wall clock. The Opus critic found two real factual errors and scored the first design draft 5/10. |
+| Parallel researchers (midrange model/lightweight model) writing raw notes, final-review model synthesises, final-review model critic fact-checks | **Tested** | One study run: three parallel agents, about 270K agent tokens, about 2 minutes wall clock. The final-review model critic found two real factual errors and scored the first design draft 5/10. |
 | Persistent critics resumed across rounds with `SendMessage` | **Tested** | A critic loop took models 6 to 9 and motion 6 to 9 over several rounds; the critics remembered earlier lists. |
 | One builder agent per item, one Studio writer at a time | **Used but unverified** | Requested for a multi-item pass; no separate measurement. |
-| Haiku panel plus one Opus reviewer ("brutal reviewers") | **Used but unverified** | Several owner-requested rounds. Findings were acted on; the quality of the method itself was not measured. Observation: the picture reviewer and the Opus reviewer found design faults, the code reviewers found real bugs. |
+| lightweight model panel plus one final reviewer ("brutal reviewers") | **Used but unverified** | Several owner-requested rounds. Findings were acted on; the quality of the method itself was not measured. Observation: the picture reviewer and the final-review model reviewer found design faults, the code reviewers found real bugs. |
 | Codex (another coding model, CLI) as second reviewer / model and image generator | **Used but unverified** | Used on one prototype for many rounds. It also became an expensive habit (see budget below). Keep it optional. |
 | "Overdrive": many agents to push usage up for a while | **Idea** | Owner request once; no result recorded. |
 
@@ -64,7 +64,7 @@ Keep these in `docs/` at the workspace root. Short files. The long-term memory s
 
 ```markdown
 Status: active
-Session: <output of `printenv CLAUDE_CODE_SESSION_ID`>      <- exactly one line, id only
+Session: <owner or workspace identifier, if helpful>
 Size: ordinary            <- or: larger
 
 # Objective
@@ -124,7 +124,7 @@ Full text: `skills/orchestration-loop/SKILL.md` (installed by `install.ps1` / `i
 
 - Workers report the exact command and its real output. If a check could not run, they say `NOT RUN`.
 - The orchestrator reports the model each worker really ran on. Do not claim a model you did not see.
-- Do not claim a compaction happened unless the log or the hook message shows it.
+- Write the handoff before changing sessions.
 - Do not call a milestone finished until you compared the result with the reference (a picture, a clip) side by side. One project reported a milestone done without a visual comparison, and the comparison later showed real differences.
 - A worker's FAIL can be half wrong. Check it before you believe it. (Seen once.)
 
@@ -177,10 +177,8 @@ Files: `examples/orchestration/agents/builder.md`, `reviewer.md`, `verifier.md`.
 | verifier | read, search, shell | Runs real checks. PASS / FAIL / NOT RUN with evidence. Fixes nothing. |
 
 Practical notes:
-- Agent files made during a session load only in a later session or after compaction. If a custom type is refused, use a general agent with a Haiku model and paste the agent body into the brief.
-- Haiku builders and verifiers have no web tools. For research and source checks use a general agent on Haiku or Sonnet.
-- Haiku is fine for UI capture and plain code review. Sonnet was better for number-heavy research.
-- A Haiku picture reviewer stayed near the same low score round after round and misreads game parts unless told what is the game's own. Steer by the Opus score.
+- lightweight model is fine for UI capture and plain code review. midrange model was better for number-heavy research.
+- A lightweight model picture reviewer stayed near the same low score round after round and misreads game parts unless told what is the game's own. Steer by the final-review model score.
 
 ## 6. Research swarm **Tested**
 
@@ -188,60 +186,28 @@ One run (a study of another game's public mechanics for adaptation, not a copy):
 
 1. Read your own notes first.
 2. Split by question, one agent per question, run in parallel in the background. Each agent writes its own raw file. Prompt: starting URLs, exact scope, "tag every fact with its source, flag conflicts and unverified items, invent nothing", and a file path.
-3. The orchestrator (Opus) synthesises one study note and one design brief.
-4. A fresh Opus critic fact-checks the study against the raw files and reviews the brief. Fix every MUST.
+3. The orchestrator (final-review model) synthesises one study note and one design brief.
+4. A fresh final-review model critic fact-checks the study against the raw files and reviews the brief. Fix every MUST.
 5. Log it in your notes.
 
 Lessons: guide sites disagree (silent patches), so keep both values and say so. Text guides cannot confirm colours, corners or game feel, so plan a short live recording. A design note needs formulas and numbers, not only a table of ideas. One agent covering two overlapping questions would have fetched less twice.
 
-## 7. Context checkpoints and compaction hooks **Tested**
+## 7. Context checkpoints
 
-Why: long goals get compacted. Without a current handoff, the resumed session redoes or forgets work.
+At every milestone save changed files, checks, open issues, and the next action in docs/handoff.md. Read the handoff and project instructions before resuming. Do not rely on automatic host hooks.
 
-- Update `handoff.md` at every milestone. Then it is never more than one milestone stale.
-- `examples/orchestration/hooks/checkpoint.js` (Node, no dependencies, always exits 0) adds three hooks:
-  - `meter` (after tool use): about 5 points before compaction starts, tells the orchestrator to update the handoff.
-  - `pre-compact`: tells the summary to keep goal, task ids, changed files, unrun checks.
-  - `post-compact`: prints `handoff.md` (first 8,000 characters) to the resumed session.
-- Hooks act only for the session whose id is on goal.md's `Session:` line. Project hooks reach **every** session in the folder, including your other sessions running at the same time. Test with a second session.
-- Start a goal session from a launcher that sets `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE`:
+## 8. Optional second reviewer
 
-```powershell
-# Windows
-$env:CLAUDE_AUTOCOMPACT_PCT_OVERRIDE = 40   # larger task: 60
-claude
-```
-```bash
-# macOS / Linux
-CLAUDE_AUTOCOMPACT_PCT_OVERRIDE=40 claude
-```
-  The value is read at start. A running session cannot change it. A desktop app session cannot set it.
-- Measured on one Claude Code version: the override is a percent of (window minus 20K). With no override, compaction starts near window minus 33K. Re-measure after updates.
-- The warning can arrive in the same step as compaction. Keep the handoff current rather than waiting for the warning.
-- Windows hook tests: build fixtures in a Node script file, not through shell strings; backslash paths and quotes break there.
-
-## 8. Using Codex as an optional second model **Used but unverified**
-
-Codex here means a second coding model reached through its own CLI. Everything below is optional. The pattern is worth it only when you have the budget.
-
-Evidence: a shooter prototype's egg-opening effect went 3, 5, 6.5, 7.2, 7.7, 8.0, 8.4, 8.8, 9.0, 9.5 over about 11 rounds with an outside reviewer scoring video captures. It also burned the quota: one session took the limit from 100% to 38%.
-
-How the work was split:
-- Claude Code owns the Luau scripts. The second model owns generated images and models, and reviews of videos and pictures. Do not let both edit the same script. Check each other's handoff file before editing shared files.
-- Ask for an image reference first, show the human, build only after approval.
-- Budget rules that worked: use the second reviewer every 2 to 3 rounds, not every round; 1 to 2 images; no "read the docs" or whole files, name line ranges; ask for 200 words or less; use a low reasoning-effort flag; never re-run it only to see if it works; one focused run per video.
-- Image generation and long video jobs cost far more than short text or model jobs. Prefer the cheap kind when the quota is low.
-- When it has more headroom than Claude, it can take implementation jobs in a write-allowed sandbox. Claude then compiles, pushes and Play-tests.
-- Final review pattern: loop with the Claude reviewer (aims for 9/10, with a stop rule), then give the result to the second model for the final pass.
+A second reviewer can be useful for risky changes. Give them the exact artifact and pass criteria. Check their findings against source or evidence.
 
 ## 9. Common failures and fixes
 
 | Symptom | Fix |
 |---|---|
-| Other sessions in the folder get the goal's reminders | Scope hooks by session id (`Session:` line) |
+| Other sessions in the folder get the goal's reminders | Assign one owner and give other sessions nonoverlapping tasks |
 | Session compacts too early or late | Check how it was launched; the threshold is fixed at start |
 | Worker says "all passed" | Re-run one check yourself. Demand real output |
 | Two workers overwrote each other | One writer per file; one Studio writer at a time |
 | Studio window crashes after a multiplayer test | Wait a few seconds after teardown; check the process responds before heavy Edit calls |
 | Score stalls | Read the review for its intent (guide 04); maybe the design, not the numbers, is wrong |
-| Reviewer disagrees with another reviewer | Trust the Opus score; push back with evidence on false positives |
+| Reviewer disagrees with another reviewer | Trust the final-review model score; push back with evidence on false positives |

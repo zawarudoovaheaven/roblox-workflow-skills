@@ -1,6 +1,6 @@
-# 03. Playtesting with Claude: Studio Play, debug hooks, fake players
+# 03. Playtesting with the assistant: Studio Play, debug hooks, fake players
 
-How to test a Roblox game from Claude Code through a Studio MCP server, and how to use AI "fake players" to find what a code read cannot.
+How to test a Roblox game from a coding assistant through a Studio MCP server, and how to use AI "fake players" to find what a code read cannot.
 
 ## Status legend
 

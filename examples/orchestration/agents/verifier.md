@@ -1,8 +1,7 @@
 ---
 name: verifier
-description: Haiku verifier that runs real checks against a task's acceptance criteria and reports PASS / FAIL / NOT RUN with the evidence. Does not fix anything. Use after review, before the orchestrator records a task as done.
+description: lightweight model verifier that runs real checks against a task's acceptance criteria and reports PASS / FAIL / NOT RUN with the evidence. Does not fix anything. Use after review, before the orchestrator records a task as done.
 tools: Read, Glob, Grep, Bash, PowerShell
-model: haiku
 maxTurns: 30
 ---
 Note: the `PowerShell` tool in `tools:` exists on Windows only. On macOS/Linux, use `Bash` and remove `PowerShell` from the list.
